@@ -1,0 +1,20 @@
+---
+import { LOCALES, getLangFromUrl, localizePath, stripLocale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+// Trang 404 không có bản dịch riêng → chuyển ngôn ngữ về trang chủ
+const stripped = stripLocale(Astro.url.pathname);
+const basePath = stripped === '/404' ? '/' : stripped;
+---
+<nav aria-label={t('nav.language')} class="flex items-center gap-1 text-xs">
+  {LOCALES.map((l) => (
+    <a
+      href={localizePath(basePath, l)}
+      hreflang={l}
+      lang={l}
+      aria-current={l === lang ? 'true' : undefined}
+      class:list={['px-1 py-1 uppercase transition', l === lang ? 'text-fg' : 'text-faint hover:text-fg']}
+    >{l}</a>
+  ))}
+</nav>

@@ -1,0 +1,33 @@
+---
+import { site } from '@/lib/site';
+import { getLangFromUrl, localizePath } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import Logo from './Logo.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const L = (p: string) => localizePath(p, lang);
+const year = new Date().getFullYear();
+const links = [
+  { label: 'GitHub', href: site.social.github },
+  { label: 'Blog', href: site.social.blog },
+  { label: 'TikTok', href: site.social.tiktok },
+  { label: t('nav.contact'), href: L('/contact') },
+  { label: t('footer.privacy'), href: L('/privacy') },
+  { label: t('footer.terms'), href: L('/terms') },
+];
+---
+<footer class="wrap">
+  <div class="flex flex-col gap-6 border-t border-line py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center gap-3">
+      <Logo class="size-5 text-fg" />
+      <span>© {year} {site.legalName}</span>
+      <a href={`mailto:${site.email}`} class="hover:text-fg max-sm:hidden">{site.email}</a>
+    </div>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      {links.map((l) => (
+        <li><a href={l.href} class="transition hover:text-fg" {...(l.href.startsWith('http') ? { rel: 'noopener' } : {})}>{l.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</footer>

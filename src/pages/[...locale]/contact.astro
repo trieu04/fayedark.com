@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import { site } from '@/lib/site';
+import { localeParams, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+export const getStaticPaths = localeParams;
+interface Props { lang: Locale }
+const t = useTranslations(Astro.props.lang);
+---
+<BaseLayout title={t('contact.title')} description={t('contact.description')}>
+  <section class="container-x py-24">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+      <div>
+        <p class="eyebrow">{t('contact.title')}</p>
+        <h1 class="mt-4 text-4xl font-bold tracking-tight">{t('contact.heading')}</h1>
+        <p class="mt-5 text-muted">{t('contact.text')}</p>
+        <dl class="mt-10 space-y-4 text-sm">
+          <div><dt class="text-muted">{t('contact.email')}</dt><dd><a href={`mailto:${site.email}`} class="text-accent">{site.email}</a></dd></div>
+          <div><dt class="text-muted">{t('contact.address')}</dt><dd>{t('site.address')}</dd></div>
+        </dl>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</BaseLayout>

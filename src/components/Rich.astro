@@ -1,0 +1,6 @@
+---
+/** Hiển thị chuỗi có đánh dấu *chữ* → serif nghiêng (giọng "Life"). Giữ nguyên \n (dùng kèm whitespace-pre-line). */
+interface Props { text: string }
+const parts = Astro.props.text.split('*');
+---
+{parts.map((p, i) => (i % 2 ? <span class="soft">{p}</span> : p))}

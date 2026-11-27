@@ -1,0 +1,9 @@
+---
+/** Logo Fayedark: tam giác chữ F trong khung — dùng currentColor để theo màu chữ. */
+interface Props { class?: string }
+const { class: cls = 'size-6' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <rect x="0.5" y="0.5" width="23" height="23" rx="5.5" stroke="currentColor" stroke-opacity=".35" />
+  <path d="M7 6h10v3H10v2.5h6v3h-6V18H7z" fill="currentColor" />
+</svg>

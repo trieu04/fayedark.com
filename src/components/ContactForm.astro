@@ -1,0 +1,100 @@
+---
+import { getProducts } from '@/lib/products';
+import { getLangFromUrl, localizePath } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const products = await getProducts(lang);
+const messages = { sending: t('form.sending'), success: t('form.success'), error: t('form.error') };
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
+---
+<form id="contact-form" method="post" action="/api/contact" class="card space-y-4 p-6 sm:p-8" novalidate data-messages={JSON.stringify(messages)}>
+  <input type="hidden" name="lang" value={lang} />
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm">
+      <span class="mb-1.5 block font-medium">{t('form.name')} *</span>
+      <input name="name" required maxlength="100" autocomplete="name" class="field" />
+    </label>
+    <label class="block text-sm">
+      <span class="mb-1.5 block font-medium">{t('form.email')} *</span>
+      <input name="email" type="email" required maxlength="200" autocomplete="email" class="field" />
+    </label>
+  </div>
+  {!compact && (
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm">
+        <span class="mb-1.5 block font-medium">{t('form.company')}</span>
+        <input name="company" maxlength="150" autocomplete="organization" class="field" />
+      </label>
+      <label class="block text-sm">
+        <span class="mb-1.5 block font-medium">{t('form.product')}</span>
+        <select name="product" class="field">
+          <option value="">{t('form.productGeneral')}</option>
+          {products.map((p) => <option value={p.data.slug}>{p.data.name}</option>)}
+        </select>
+      </label>
+    </div>
+  )}
+  <label class="block text-sm">
+    <span class="mb-1.5 block font-medium">{t('form.message')} *</span>
+    <textarea name="message" required minlength="10" maxlength="5000" rows={compact ? 4 : 6} class="field"></textarea>
+  </label>
+
+  <!-- Honeypot: người thật không thấy ô này -->
+  <div aria-hidden="true" class="absolute -left-[9999px]">
+    <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <label class="flex items-start gap-2.5 text-sm text-muted">
+    <input type="checkbox" name="consent" value="yes" required class="mt-1 accent-[var(--color-accent)]" />
+    <span>{t('form.consentBefore')} <a href={localizePath('/privacy', lang)} class="text-accent underline">{t('footer.privacy')}</a>{t('form.consentAfter')}</span>
+  </label>
+
+  <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light" data-language={lang}></div>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <button type="submit" class="btn-primary">{t('form.submit')}</button>
+    <p id="contact-status" role="status" aria-live="polite" class="text-sm"></p>
+  </div>
+</form>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('contact-status');
+  const msg = JSON.parse(form?.dataset.messages ?? '{}') as { sending: string; success: string; error: string };
+  const params = new URLSearchParams(location.search);
+  if (status && params.get('sent') === '1') {
+    status.textContent = msg.success;
+    status.className = 'text-sm text-emerald-400';
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity() || !status) return;
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    btn.disabled = true;
+    status.className = 'text-sm text-muted';
+    status.textContent = msg.sending;
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error || msg.error);
+      form.reset();
+      status.className = 'text-sm text-emerald-400';
+      status.textContent = msg.success;
+    } catch (err) {
+      status.className = 'text-sm text-rose-400';
+      status.textContent = err instanceof Error ? err.message : msg.error;
+    } finally {
+      btn.disabled = false;
+      (window as any).turnstile?.reset?.();
+    }
+  });
+</script>

@@ -1,0 +1,15 @@
+name = "fayedark-landing"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+# Tuỳ chọn: KV dùng cho rate limit form liên hệ.
+# Tạo bằng: npx wrangler kv namespace create RATE_LIMIT
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "<kv-id>"
+
+# Tuỳ chọn: D1 lưu lead.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "fayedark-leads"
+# database_id = "<d1-id>"

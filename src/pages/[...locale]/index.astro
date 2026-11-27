@@ -1,0 +1,141 @@
+---
+/**
+ * Trang chủ FayeDark — tối giản. Hai vùng: Work (xám) và Life (kem dịu), Blog là cầu nối.
+ * Chữ: src/i18n/home.ts · Sản phẩm: src/content/products (trường area) · Màu: src/styles/global.css
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductSection from '@/components/ProductSection.astro';
+import PixelMark from '@/components/PixelMark.astro';
+import Rich from '@/components/Rich.astro';
+import ZodeVisual from '@/components/visuals/ZodeVisual.astro';
+import TunnelVisual from '@/components/visuals/TunnelVisual.astro';
+import BlogVisual from '@/components/visuals/BlogVisual.astro';
+import BilletVisual from '@/components/visuals/BilletVisual.astro';
+import ArtVisual from '@/components/visuals/ArtVisual.astro';
+import { getProducts } from '@/lib/products';
+import { members } from '@/lib/site';
+import { localeParams, localizePath, type Locale } from '@/i18n/config';
+import { home } from '@/i18n/home';
+
+export const getStaticPaths = localeParams;
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const h = home[lang];
+const products = await getProducts(lang);
+const byArea = (a: string) => products.filter((p) => p.data.area === a);
+const [work, share, life] = [byArea('work'), byArea('share'), byArea('life')];
+
+const visuals: Record<string, any> = {
+  zode: ZodeVisual,
+  'devt-tunnel': TunnelVisual,
+  'fayedark-blog': BlogVisual,
+  billet: BilletVisual,
+  'devt-art': ArtVisual,
+};
+const L = (p: string) => localizePath(p, lang);
+const [titleWork, titleLife] = h.heroTitle.split('\n');
+---
+<BaseLayout>
+  <!-- HERO — nhấn chữ F để đổi chế độ: cả hai → Work → Life -->
+  <section class="transition-colors duration-700" data-hero data-mode="both">
+    <div class="wrap grid min-h-[min(calc(100svh-4rem),780px)] items-center gap-16 py-20 lg:grid-cols-[1fr_auto]">
+      <div>
+        <h1 class="display lg:text-[4.25rem]">
+          <span class="hero-work block transition-opacity duration-500"><Rich text={titleWork} /></span>
+          <span class="hero-life block transition-opacity duration-500"><Rich text={titleLife} /></span>
+        </h1>
+        <p class="mt-7 max-w-md text-lg leading-relaxed text-muted">{h.heroText}</p>
+      </div>
+      <div class="flex flex-col items-start gap-5 lg:items-center lg:pr-16">
+        <PixelMark label={h.markLabel} class="w-36 sm:w-44" />
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="wrap scroll-mt-16 pb-16 pt-6">
+    <header class="flex items-baseline justify-between gap-6 border-t border-line pt-6">
+      <h2 class="text-2xl tracking-[-0.03em]">Work</h2>
+      <p class="text-muted">{h.workText}</p>
+    </header>
+    {work.map((p, i) => (
+      <ProductSection product={p} tone="work" flip={i % 2 === 1} visual={visuals[p.data.slug]} sourceLabel={h.sourceLabel} />
+    ))}
+  </section>
+
+  <!-- SHARE — nền chuyển dần xám → kem -->
+  {share.length > 0 && (
+    <section id="share" class="scroll-mt-16 pb-16" style="background:linear-gradient(to bottom, var(--bg), var(--life-bg))">
+      <div class="wrap">
+        <header class="flex items-baseline justify-between gap-6 border-t border-line pt-6">
+          <h2 class="text-2xl tracking-[-0.03em]">Blog</h2>
+          <p class="text-muted">{h.blogText}</p>
+        </header>
+        {share.map((p, i) => (
+          <ProductSection product={p} tone="share" flip={(work.length + i) % 2 === 1} visual={visuals[p.data.slug]} sourceLabel={h.sourceLabel} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- LIFE — tông kem, bo góc lớn, chữ serif -->
+  <section id="life" class="life scroll-mt-16 bg-bg pb-16">
+    <div class="wrap">
+      <header class="flex items-baseline justify-between gap-6 border-t border-line pt-6">
+        <h2 class="soft text-[1.75rem]">Life</h2>
+        <p class="text-muted">{h.lifeText}</p>
+      </header>
+      {life.map((p, i) => (
+        <ProductSection product={p} tone="life" flip={i % 2 === 0} visual={visuals[p.data.slug]} sourceLabel={h.sourceLabel} />
+      ))}
+    </div>
+  </section>
+  <div aria-hidden="true" class="h-24" style="background:linear-gradient(to bottom, var(--life-bg), var(--bg))"></div>
+
+  <!-- ĐỘI NGŨ — card, kèm một card trống mời tham gia -->
+  <section id="members" class="wrap scroll-mt-16 pb-28">
+    <header class="border-t border-line pt-6">
+      <h2 class="text-2xl tracking-[-0.03em]">{h.team}</h2>
+    </header>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {members.map((m) => {
+        return (
+          <li class="flex flex-col rounded-xl border border-line bg-surface p-6">
+            <div class="flex items-center gap-4">
+              <img src={`https://github.com/${m.handle}.png?size=112`} alt="" width="48" height="48" loading="lazy" class="size-12 rounded-full bg-surface-2" />
+              <div>
+                <p class="font-medium">{m.name}</p>
+                <a href={m.github} rel="noopener" target="_blank" class="font-mono text-xs text-muted underline decoration-line-strong underline-offset-4 transition hover:text-fg">@{m.handle}</a>
+              </div>
+            </div>
+            <p class="mt-6 border-t border-line pt-5 text-sm text-muted">{h.roles[m.handle]}</p>
+          </li>
+        );
+      })}
+      <li>
+        <a href={L('/contact')} class="group flex h-full min-h-56 flex-col rounded-xl border border-dashed border-line-strong p-6 transition hover:border-fg/40 hover:bg-surface">
+          <span class="grid size-12 place-items-center rounded-full border border-dashed border-line-strong text-xl text-faint transition group-hover:text-fg">+</span>
+          <p class="mt-6 font-medium">{h.joinTitle}</p>
+          <p class="mt-2 text-sm leading-6 text-muted">{h.joinText}</p>
+          <span class="mt-auto pt-6 text-sm text-muted transition group-hover:text-fg">{h.joinCta} →</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  [data-hero][data-mode='work'] .hero-life,
+  [data-hero][data-mode='life'] .hero-work { opacity: 0.25; }
+  [data-hero].life { background: var(--life-bg); }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const order = ['both', 'work', 'life'];
+  hero?.querySelector('[data-mark]')?.addEventListener('click', () => {
+    const next = order[(order.indexOf(hero.dataset.mode ?? 'both') + 1) % order.length];
+    hero.dataset.mode = next;
+    hero.classList.toggle('life', next === 'life');
+  });
+</script>

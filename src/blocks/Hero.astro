@@ -1,0 +1,23 @@
+---
+import { getLangFromUrl, localizeHref } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import type { Section } from '@/content.config';
+import type { Product } from '@/lib/products';
+type Props = Extract<Section, { type: 'hero' }> & { product: Product };
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { eyebrow, title, subtitle, cta, secondaryCta, product } = Astro.props;
+const primary = cta ?? { label: t('product.tryNow'), href: product.data.url };
+---
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-96 max-w-3xl rounded-full bg-accent/25 blur-[120px]"></div>
+  <div class="container-x relative py-24 text-center sm:py-32">
+    <p class="eyebrow">{eyebrow ?? product.data.name}</p>
+    <h1 class="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">{title ?? product.data.tagline}</h1>
+    <p class="mx-auto mt-6 max-w-2xl text-lg text-muted">{subtitle ?? product.data.description}</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <a href={localizeHref(primary.href, lang)} class="btn-primary">{primary.label}</a>
+      {secondaryCta && <a href={localizeHref(secondaryCta.href, lang)} class="btn-ghost">{secondaryCta.label}</a>}
+    </div>
+  </div>
+</section>

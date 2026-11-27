@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+
+/*
+ * Hai vùng màu cùng độ sáng, chỉ khác sắc độ:
+ *   Work: xám trung tính, rõ nét (mặc định)
+ *   Life: kem ấm, dịu — bọc phần tử bằng class "life"
+ * Dark mode: thêm class "dark" vào <html> (đã khai báo sẵn, chưa bật).
+ */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --line: #ebebeb;
+  --line-strong: #d4d4d4;
+  --fg: #171717;
+  --muted: #666666;
+  --faint: #a1a1a1;
+
+  --life-bg: #f6f2ec;
+  --life-surface: #fffdf9;
+  --life-surface-2: #efe8df;
+  --life-line: #e7ded2;
+  --life-line-strong: #d6cabb;
+  --life-fg: #2b2622;
+  --life-muted: #7a6f66;
+  --life-faint: #a89c90;
+
+  /* Màu nhấn pastel của Life */
+  --peach: #e8a588;
+  --lavender: #b8a9e0;
+  --sage: #a7bfa0;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface-2: #1a1a1a;
+  --line: #222222;
+  --line-strong: #333333;
+  --fg: #ededed;
+  --muted: #a1a1a1;
+  --faint: #6b6b6b;
+
+  --life-bg: #1a1714;
+  --life-surface: #221e1a;
+  --life-surface-2: #2a251f;
+  --life-line: #2f2a24;
+  --life-line-strong: #3d362e;
+  --life-fg: #ede6dd;
+  --life-muted: #a39789;
+  --life-faint: #7a6f64;
+
+  --peach: #d98f72;
+  --lavender: #9d8fd0;
+  --sage: #8fa889;
+}
+
+.life {
+  --bg: var(--life-bg);
+  --surface: var(--life-surface);
+  --surface-2: var(--life-surface-2);
+  --line: var(--life-line);
+  --line-strong: var(--life-line-strong);
+  --fg: var(--life-fg);
+  --muted: var(--life-muted);
+  --faint: var(--life-faint);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-life: var(--life-bg);
+  --color-peach: var(--peach);
+  --color-lavender: var(--lavender);
+  --color-sage: var(--sage);
+  --color-accent: var(--accent, var(--fg));
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-bg text-fg font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  ::selection { background: var(--fg); color: var(--bg); }
+}
+
+/* Bề rộng trang rộng như vercel.com (~1400px) */
+@utility wrap { @apply mx-auto w-full max-w-[1400px] px-6; }
+@utility container-x { @apply wrap; }
+@utility frame { @apply wrap; }
+
+@utility display { @apply text-[2.6rem] leading-[1.05] font-normal tracking-[-0.05em] sm:text-6xl lg:text-[4.25rem]; }
+@utility h2 { @apply text-4xl leading-[1.06] font-normal tracking-[-0.045em] sm:text-5xl lg:text-[3.5rem]; }
+/* Chữ serif nghiêng — "giọng" của Life */
+@utility soft { @apply font-serif italic tracking-[-0.02em]; }
+
+@utility btn { @apply inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition; }
+@utility btn-primary { @apply btn bg-fg text-bg hover:opacity-85; }
+@utility btn-ghost { @apply btn bg-surface text-fg shadow-[0_0_0_1px_var(--line-strong)] hover:bg-surface-2; }
+@utility card { @apply rounded-xl border border-line bg-surface; }
+@utility eyebrow { @apply font-mono text-xs uppercase tracking-[0.12em] text-muted; }
+@utility field { @apply w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-fg focus:outline-none; }
+
+/* Khung minh hoạ Work: nền trắng, viền mảnh */
+.mock { @apply relative overflow-hidden rounded-xl border border-line bg-surface; }
+.fade-b { mask-image: linear-gradient(to bottom, #000 65%, transparent); }
+
+/* Văn bản dài (legal, nội dung MDX) */
+.prose-fd { @apply max-w-3xl text-[15px] leading-7 text-fg/90; }
+.prose-fd h2 { @apply mt-10 mb-3 text-xl font-medium tracking-tight text-fg; }
+.prose-fd h3 { @apply mt-6 mb-2 font-medium text-fg; }
+.prose-fd p, .prose-fd ul, .prose-fd ol { @apply my-4; }
+.prose-fd ul { @apply list-disc pl-6; }
+.prose-fd ol { @apply list-decimal pl-6; }
+.prose-fd a { @apply text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg; }
+.prose-fd strong { @apply font-medium text-fg; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

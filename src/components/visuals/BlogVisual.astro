@@ -1,0 +1,115 @@
+---
+/**
+ * Minh hoạ trừu tượng trang blog.fayedark.com: thanh trên, menu trái, bài ghim với ảnh hoạ tiết,
+ * các hàng nhãn trượt ngang (chuyển động duy nhất), cột phải dạng skeleton.
+ * Chỉ là hình minh hoạ, không phải ảnh chụp thật.
+ */
+interface Props { lang?: string }
+const en = Astro.props.lang === 'en';
+const bar = 'block h-[5px] rounded-full';
+const nav = [62, 54, 40, 0, 58, 46, 0, 50, 70];
+
+// Ảnh bài ghim: lưới ô vuông, mỗi ô một phần tư hình tròn xoay ngẫu nhiên (seed cố định).
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const palette = ['var(--sage)', 'var(--peach)', 'var(--lavender)', 'var(--fg)'];
+const COLS = 8, ROWS = 5, S = 10;
+const tiles = Array.from({ length: COLS * ROWS }, (_, i) => ({
+  x: (i % COLS) * S,
+  y: Math.floor(i / COLS) * S,
+  rot: Math.floor(rnd() * 4) * 90,
+  c: palette[Math.floor(rnd() * (rnd() < 0.15 ? 4 : 3))],
+  full: rnd() < 0.12,
+}));
+
+const rows = en
+  ? [
+      ['Blogger', 'Windows', 'Key 1.1.1.1', 'Microsoft', 'Software', 'Telegram bot'],
+      ['Tips', 'Share', 'Templates', 'HTML Encode', 'Format CSS', 'Color Pick'],
+      ['Linux / Mac', 'Tools', 'SEO URL', 'devt-tunnel', 'Faye Dark', 'Plus UI'],
+    ]
+  : [
+      ['Blogger', 'Windows', 'Key 1.1.1.1', 'Microsoft', 'Phần mềm', 'Bot Telegram'],
+      ['Thủ thuật', 'Share', 'Template', 'HTML Encode', 'Format CSS', 'Color Pick'],
+      ['Linux / Mac', 'Tools', 'SEO URL', 'devt-tunnel', 'Faye Dark', 'Plus UI'],
+    ];
+---
+<div class="mock select-none text-[10px] leading-none" aria-hidden="true">
+  <!-- Thanh trên -->
+  <div class="flex h-11 items-center gap-3 border-b border-line px-4">
+    <span class="flex w-3.5 flex-col gap-[3px]"><i class="h-px bg-fg/70"></i><i class="h-px w-2/3 bg-fg/70"></i><i class="h-px bg-fg/70"></i></span>
+    <span class="text-[12px] font-medium tracking-tight">Faye Dark</span>
+    <span class="ml-4 flex h-7 w-[46%] max-w-[260px] items-center gap-2 rounded-full bg-surface-2 px-3 text-faint max-sm:hidden">
+      <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <span class="text-[10.5px]">Search</span>
+    </span>
+    <span class="ml-auto flex gap-2.5">
+      <span class="size-3.5 rounded-full border border-fg/50"></span>
+      <span class="size-3.5 rounded-full border border-fg/50"></span>
+    </span>
+  </div>
+
+  <div class="grid h-[380px] grid-cols-[108px_1fr_128px] max-md:grid-cols-[1fr]">
+    <!-- Menu trái -->
+    <ul class="space-y-3 border-r border-line px-3.5 py-4 max-md:hidden">
+      {nav.map((w) => w === 0
+        ? <li class="h-px bg-line"></li>
+        : <li class="flex items-center gap-2"><span class="size-2.5 shrink-0 rounded-full border border-fg/40"></span><span class={`${bar} bg-fg/20`} style={`width:${w}%`}></span></li>)}
+    </ul>
+
+    <!-- Nội dung chính -->
+    <div class="flex min-w-0 flex-col gap-4 overflow-hidden p-4">
+      <p class="flex items-center gap-2 text-[11px] font-medium">Pinned Post<span class="h-px w-6 bg-line-strong"></span></p>
+      <div class="flex gap-3 rounded-lg border border-line bg-surface p-2.5">
+        <svg viewBox={`0 0 ${COLS * S} ${ROWS * S}`} class="aspect-[8/5] w-[30%] shrink-0 self-start rounded-md bg-surface-2">
+          {tiles.map((t) => (
+            <g transform={`translate(${t.x} ${t.y}) rotate(${t.rot} ${S / 2} ${S / 2})`}>
+              {t.full
+                ? <circle cx={S / 2} cy={S / 2} r={S / 2 - 0.6} fill={t.c} />
+                : <path d={`M0 0 H${S} A${S} ${S} 0 0 1 0 ${S} Z`} fill={t.c} />}
+            </g>
+          ))}
+        </svg>
+        <div class="min-w-0 flex-1">
+          <p class="mt-0.5 text-[12px] font-semibold leading-snug">devt-tunnel: {en ? 'save once, connect in one click' : 'lưu tunnel một lần, bật bằng một cú nhấp'}</p>
+          <p class="mt-1.5 text-[10px] leading-[1.5] text-muted">{en
+            ? 'An open-source desktop GUI to create, save and toggle tunnels with SSH, cloudflared and ngrok.'
+            : 'App GUI desktop mã nguồn mở để dễ dàng tạo tunnel, lưu và bật/tắt tunnel'}</p>
+        </div>
+      </div>
+
+      <div class="-mx-4 flex flex-1 flex-col justify-center gap-3 pb-6 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+        {rows.map((r, i) => (
+          <div class="blog-marquee flex w-max gap-2" style={`animation-duration:${36 + i * 8}s;animation-direction:${i % 2 ? 'reverse' : 'normal'}`}>
+            {[...r, ...r, ...r, ...r].map((l) => (
+              <span class="whitespace-nowrap rounded-md bg-surface-2 px-2.5 py-1.5 text-[10.5px] text-muted">{l}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Cột phải: skeleton -->
+    <div class="border-l border-line px-3 py-4 max-md:hidden">
+      <span class={`${bar} w-1/2 bg-fg/35`}></span>
+      <ul class="mt-4 grid grid-cols-2 gap-1.5">
+        {[70, 55, 80, 60, 65, 50, 75, 58].map((w) => (
+          <li class="flex h-6 items-center rounded-md bg-surface-2 px-1.5"><span class={`${bar} bg-fg/15`} style={`width:${w}%`}></span></li>
+        ))}
+      </ul>
+      <span class={`${bar} mt-7 w-2/5 bg-fg/35`}></span>
+      <div class="mt-4 space-y-1.5 rounded-md bg-surface-2 p-2">
+        <span class={`${bar} w-4/5 bg-fg/25`}></span>
+        <span class={`${bar} w-1/2 bg-fg/15`}></span>
+      </div>
+      <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+        {[0, 1, 2, 3].map(() => <span class="h-6 rounded-md bg-surface-2"></span>)}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .blog-marquee { animation: blog-marquee linear infinite; }
+  @keyframes blog-marquee { to { transform: translateX(-25%); } }
+</style>

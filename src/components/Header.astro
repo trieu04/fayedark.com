@@ -1,0 +1,60 @@
+---
+/** Thanh điều hướng kiểu Vercel: logo · Sản phẩm (menu thả) · các link · nút bên phải. */
+import { site } from '@/lib/site';
+import { getProducts } from '@/lib/products';
+import { getLangFromUrl, localizePath } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import Logo from './Logo.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const L = (p: string) => localizePath(p, lang);
+const products = await getProducts(lang);
+const links = [
+  { label: 'Blog', href: site.social.blog, ext: true },
+  { label: t('nav.members'), href: L('/#members') },
+  { label: t('nav.about'), href: L('/about') },
+];
+const item = 'rounded-full px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-fg';
+---
+<header class="sticky top-0 z-40 bg-bg/85 backdrop-blur-md">
+  <nav class="wrap flex h-16 items-center gap-6" aria-label={t('nav.main')}>
+    <a href={L('/')} class="flex items-center gap-2 text-[15px] font-medium tracking-tight">
+      <Logo class="size-5" />{site.name}
+    </a>
+
+    <ul class="hidden items-center text-sm md:flex">
+      <li class="group relative">
+        <button type="button" class:list={[item, 'flex items-center gap-1']} aria-haspopup="true">
+          {t('nav.products')}
+          <svg class="size-3 transition group-hover:rotate-180 group-focus-within:rotate-180" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+        </button>
+        <div class="invisible absolute left-0 top-full pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <ul class="grid w-[480px] grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-2 shadow-[0_12px_40px_rgba(0,0,0,0.08)]">
+            {products.map((p) => (
+              <li>
+                <a href={L(`/#${p.data.slug}`)} class="flex gap-3 rounded-lg p-3 hover:bg-surface-2">
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border border-line text-xs font-medium">{p.data.name.charAt(0)}</span>
+                  <span>
+                    <span class="block text-sm text-fg">{p.data.name}</span>
+                    <span class="mt-0.5 block text-xs leading-snug text-muted">{p.data.tagline}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+      {links.map((l) => (
+        <li><a href={l.href} class={item} {...(l.ext ? { rel: 'noopener', target: '_blank' } : {})}>{l.label}</a></li>
+      ))}
+    </ul>
+
+    <div class="ml-auto flex items-center gap-2">
+      <LanguageSwitcher />
+      <a href={L('/contact')} class="btn-ghost hidden h-8 px-3.5 text-[13px] sm:inline-flex">{t('nav.contact')}</a>
+      <a href={site.social.github} rel="noopener" target="_blank" class="btn-primary h-8 px-3.5 text-[13px]">GitHub</a>
+    </div>
+  </nav>
+</header>

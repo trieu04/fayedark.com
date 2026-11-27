@@ -1,0 +1,56 @@
+---
+/**
+ * Trang giới thiệu sản phẩm: fayedark.com/<slug> và fayedark.com/en/<slug>
+ * Sinh từ src/content/products/<lang>/*.md(x). Thiếu bản dịch → dùng bản tiếng Việt.
+ * Muốn thiết kế riêng hoàn toàn: tạo src/pages/[...locale]/<slug>.astro (route tĩnh được ưu tiên).
+ */
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { blocks } from '@/blocks';
+import { getProducts, type Product } from '@/lib/products';
+import { LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/config';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LOCALES) {
+    for (const product of await getProducts(lang)) {
+      if (!product.data.hasPage) continue;
+      paths.push({
+        params: { locale: lang === DEFAULT_LOCALE ? undefined : lang, slug: product.data.slug },
+        props: { product, lang },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props { product: Product; lang: Locale }
+const { product } = Astro.props;
+const { data } = product;
+const { Content } = await render(product);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: data.name,
+  description: data.description,
+  url: data.url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  publisher: { '@type': 'Organization', name: 'Fayedark' },
+};
+---
+<BaseLayout
+  title={data.seo.title ?? data.name}
+  description={data.seo.description ?? data.description}
+  accent={data.theme.accent}
+  jsonLd={jsonLd}
+>
+  {data.sections.map((section) => {
+    if (section.type === 'content') {
+      return <section class="container-x py-12"><div class="prose-fd mx-auto"><Content /></div></section>;
+    }
+    const Block = blocks[section.type] as any;
+    return <Block {...section} product={product} />;
+  })}
+</BaseLayout>

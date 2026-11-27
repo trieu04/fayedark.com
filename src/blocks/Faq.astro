@@ -1,0 +1,27 @@
+---
+import { getLangFromUrl } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import type { Section } from '@/content.config';
+type Props = Extract<Section, { type: 'faq' }>;
+const t = useTranslations(getLangFromUrl(Astro.url));
+const { title, items } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+<section class="container-x max-w-3xl py-20">
+  <h2 class="h2 mb-10 text-center">{title ?? t('block.faq')}</h2>
+  <div class="space-y-3">
+    {items.map((i) => (
+      <details class="card group p-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-medium">
+          {i.q}<span class="text-accent transition group-open:rotate-45">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-muted">{i.a}</p>
+      </details>
+    ))}
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

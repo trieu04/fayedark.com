@@ -1,0 +1,74 @@
+---
+/**
+ * Phần giới thiệu một sản phẩm: minh hoạ lớn + tên, tiêu đề, mô tả, tính năng, nút.
+ * tone="work": khung xám, góc vuông nhẹ · "share": khung chuyển xám → kem · "life": khung pastel, bo tròn.
+ */
+import Icon from './Icon.astro';
+import Rich from './Rich.astro';
+import { productHref, type Product } from '@/lib/products';
+import { getLangFromUrl } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  product: Product;
+  tone: 'work' | 'share' | 'life';
+  flip?: boolean;
+  /** Component minh hoạ, render bên trong khung */
+  visual?: any;
+  visualProps?: Record<string, unknown>;
+  sourceLabel: string;
+}
+const { product: p, tone, flip = false, visual: Visual, visualProps = {}, sourceLabel } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const d = p.data;
+const status = d.status === 'live' ? '' : t(`product.status.${d.status}`);
+const ext = d.hasPage ? {} : { rel: 'noopener', target: '_blank' };
+const showRepo = d.repo && d.repo !== d.url;
+const life = tone === 'life';
+---
+<article id={d.slug} class="grid scroll-mt-20 items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-16">
+  <div
+    class:list={[
+      'relative min-w-0 overflow-hidden lg:col-span-7',
+      flip && 'lg:order-2',
+      life && 'h-[420px] rounded-[28px] sm:h-[500px]',
+      tone === 'work' && 'h-[380px] rounded-xl bg-surface-2 px-6 pt-6 sm:h-[460px] sm:px-10 sm:pt-10',
+      tone === 'share' && 'h-[380px] rounded-2xl px-6 pt-6 sm:h-[460px] sm:px-10 sm:pt-10',
+    ]}
+    style={
+      life ? `background:color-mix(in oklab, ${d.theme.accent} 16%, var(--life-surface))`
+      : tone === 'share' ? 'background:linear-gradient(135deg, var(--surface-2), var(--life-surface-2))'
+      : undefined
+    }
+  >
+    {Visual && <Visual lang={lang} {...visualProps} />}
+  </div>
+
+  <div class:list={['lg:col-span-5', flip && 'lg:order-1']}>
+    {tone !== 'share' && <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+      <span class="font-medium text-fg">{d.name}</span><span>·</span><span>{d.kind}</span>
+      {status && <span class="ml-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs">{status}</span>}
+    </p>}
+    <h3 class:list={['whitespace-pre-line text-[2rem] leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]', tone !== 'share' && 'mt-5']}>
+      <Rich text={d.headline ?? d.tagline} />
+    </h3>
+    <p class="mt-5 text-[16px] leading-relaxed text-muted">{d.description}</p>
+
+    {d.features.length > 0 && (
+      <dl class="mt-8 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
+        {d.features.map((f) => (
+          <div>
+            <dt class:list={['text-[15px]', life ? 'soft text-[17px]' : 'font-medium']}>{f.title}</dt>
+            {f.text && <dd class="mt-1 text-sm leading-6 text-muted">{f.text}</dd>}
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <div class="mt-9 flex flex-wrap gap-3">
+      <a href={productHref(p, lang)} {...ext} class="btn-primary">{d.ctaLabel ?? t('product.openApp')}<Icon name="arrow" class="size-3.5" /></a>
+      {showRepo && <a href={d.repo} rel="noopener" target="_blank" class="btn-ghost"><Icon name="github" class="size-4" />{sourceLabel}</a>}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,25 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, LOCALE_TAGS, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props { doc: 'privacy' | 'terms'; lang: Locale }
+const { doc, lang } = Astro.props;
+const t = useTranslations(lang);
+// Ưu tiên bản dịch; thiếu thì dùng bản ngôn ngữ mặc định
+const translated = await getEntry('legal', `${lang}/${doc}`);
+const entry = translated ?? (await getEntry('legal', `${DEFAULT_LOCALE}/${doc}`));
+if (!entry) throw new Error(`Thiếu src/content/legal/${DEFAULT_LOCALE}/${doc}.md`);
+const isFallback = !translated;
+const { Content } = await render(entry);
+const updated = entry.data.updated.toLocaleDateString(LOCALE_TAGS[lang], { day: '2-digit', month: 'long', year: 'numeric' });
+---
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <article class="container-x py-24">
+    {isFallback && <p class="mb-6 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">{t('legal.fallback')}</p>}
+    <h1 class="text-4xl font-bold tracking-tight">{entry.data.title}</h1>
+    <p class="mt-3 text-sm text-muted">{t('legal.updated')} <time datetime={entry.data.updated.toISOString()}>{updated}</time></p>
+    <div class="prose-fd mt-10" lang={isFallback ? DEFAULT_LOCALE : undefined}><Content /></div>
+  </article>
+</BaseLayout>

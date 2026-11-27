@@ -1,0 +1,26 @@
+---
+import { getLangFromUrl, localizeHref } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import type { Section } from '@/content.config';
+import type { Product } from '@/lib/products';
+import Icon from '@/components/Icon.astro';
+type Props = Extract<Section, { type: 'pricing' }> & { product: Product };
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { title, plans, product } = Astro.props;
+---
+<section id="pricing" class="container-x py-20">
+  <h2 class="h2 mb-12 text-center">{title ?? t('block.pricing')}</h2>
+  <div class:list={['mx-auto grid gap-5', plans.length >= 3 ? 'max-w-5xl lg:grid-cols-3' : 'max-w-3xl md:grid-cols-2']}>
+    {plans.map((plan) => (
+      <div class:list={['card flex flex-col p-7', plan.highlighted && 'border-accent ring-1 ring-accent']}>
+        <h3 class="font-semibold">{plan.name}</h3>
+        <p class="mt-4"><span class="text-4xl font-bold">{plan.price}</span>{plan.period && <span class="text-muted"> / {plan.period}</span>}</p>
+        <ul class="mt-6 flex-1 space-y-2.5 text-sm">
+          {plan.features.map((f) => <li class="flex gap-2"><Icon name="check" class="size-4 mt-0.5 shrink-0 text-accent" />{f}</li>)}
+        </ul>
+        <a href={localizeHref(plan.cta?.href ?? product.data.url, lang)} class:list={['mt-8', plan.highlighted ? 'btn-primary' : 'btn-ghost']}>{plan.cta?.label ?? t('product.start')}</a>
+      </div>
+    ))}
+  </div>
+</section>

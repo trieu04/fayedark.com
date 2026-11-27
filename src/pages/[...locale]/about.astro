@@ -1,0 +1,68 @@
+---
+/** Nội dung About theo từng ngôn ngữ. Khi dài hơn, chuyển sang content collection như legal. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Cta from '@/blocks/Cta.astro';
+import { site } from '@/lib/site';
+import { localeParams, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+export const getStaticPaths = localeParams;
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<BaseLayout title={t('about.title')} description={t('about.description')}>
+  <section>
+    <div class="frame px-5 py-24 sm:px-8">
+    <p class="eyebrow">/ {t('about.title')}</p>
+    {lang === 'en' ? (
+      <>
+        <h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">Built for work. Made for life.</h1>
+        <div class="prose-fd mt-10">
+          <p><strong>{site.name}</strong> is an independent group of developers in Vietnam. We make tools for developers, and apps for everyday life.</p>
+          <h2>Work &amp; Life</h2>
+          <ul>
+            <li><strong>Zode</strong> — a fast, zero-telemetry code editor written in Rust on GPUI.</li>
+            <li><strong>devt-tunnel</strong> — a desktop GUI and CLI for SSH, cloudflared and ngrok tunnels.</li>
+            <li><strong>Billet</strong> — a visual expense journal, coming to iOS and Android.</li>
+            <li><strong>Blog</strong> — tips, software and tech notes at blog.fayedark.com.</li>
+            <li><strong>devT/art</strong> — devT's generative art space (coming soon).</li>
+          </ul>
+          <h2>How we work</h2>
+          <ul>
+            <li><strong>In the open</strong> — source code on GitHub whenever we can.</li>
+            <li><strong>Performance first</strong> — native, lean, quick to start.</li>
+            <li><strong>Privacy by default</strong> — no hidden tracking.</li>
+          </ul>
+          <h2>Contact</h2>
+          <p>Email: <a href={`mailto:${site.email}`}>{site.email}</a><br />GitHub: <a href={site.social.github}>{site.social.github.replace('https://', '')}</a></p>
+        </div>
+      </>
+    ) : (
+      <>
+        <h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">Built for work. Made for life.</h1>
+        <div class="prose-fd mt-10">
+          <p><strong>{site.name}</strong> là nhóm lập trình viên độc lập tại Việt Nam. Chúng tôi làm công cụ cho developer, và ứng dụng cho cuộc sống thường ngày.</p>
+          <h2>Work &amp; Life</h2>
+          <ul>
+            <li><strong>Zode</strong> — code editor siêu nhanh, không telemetry, viết bằng Rust trên GPUI.</li>
+            <li><strong>devt-tunnel</strong> — app desktop và CLI quản lý tunnel SSH, cloudflared, ngrok.</li>
+            <li><strong>Billet</strong> — nhật ký chi tiêu bằng hình ảnh, sắp có trên iOS và Android.</li>
+            <li><strong>Blog</strong> — thủ thuật, phần mềm và ghi chép kỹ thuật tại blog.fayedark.com.</li>
+            <li><strong>devT/art</strong> — trang generative art của devT (sắp ra mắt).</li>
+          </ul>
+          <h2>Cách chúng tôi làm việc</h2>
+          <ul>
+            <li><strong>Công khai</strong> — mở mã nguồn trên GitHub khi có thể.</li>
+            <li><strong>Hiệu năng trước tiên</strong> — native, gọn, khởi động nhanh.</li>
+            <li><strong>Riêng tư mặc định</strong> — không theo dõi ngầm.</li>
+          </ul>
+          <h2>Liên hệ</h2>
+          <p>Email: <a href={`mailto:${site.email}`}>{site.email}</a><br />GitHub: <a href={site.social.github}>{site.social.github.replace('https://', '')}</a></p>
+        </div>
+      </>
+    )}
+    </div>
+  </section>
+  <Cta title={t('about.cta.title')} text={t('about.cta.text')} cta={{ label: t('nav.contact'), href: '/contact' }} />
+</BaseLayout>

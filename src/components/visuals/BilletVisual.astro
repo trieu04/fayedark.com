@@ -1,0 +1,62 @@
+---
+/**
+ * Minh hoạ Billet: điện thoại hiển thị nhật ký chi tiêu dạng ảnh + một tấm polaroid.
+ * "Ảnh" là ô màu pastel kèm icon nét mảnh. Số liệu chỉ là ví dụ.
+ */
+interface Props { lang?: string }
+const en = Astro.props.lang === 'en';
+const icons = {
+  cup: 'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2',
+  bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4',
+  bus: 'M5 4h14v12H5zM5 11h14M8 19v-3M16 19v-3',
+  book: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7',
+  leaf: 'M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l7-7',
+};
+const tiles = [
+  { i: icons.cup, c: 'var(--peach)', t: en ? 'Coffee' : 'Cà phê', v: en ? '$2' : '45k' },
+  { i: icons.bowl, c: 'var(--sage)', t: en ? 'Lunch' : 'Bún bò', v: en ? '$3' : '60k' },
+  { i: icons.bus, c: 'var(--lavender)', t: en ? 'Bus' : 'Xe buýt', v: en ? '$0.3' : '7k' },
+  { i: icons.book, c: 'var(--peach)', t: en ? 'Book' : 'Sách', v: en ? '$6' : '120k' },
+];
+---
+<div class="relative flex h-full items-center justify-center" aria-hidden="true">
+  <!-- Điện thoại -->
+  <div class="relative z-10 w-[232px] rounded-[38px] border border-line-strong bg-surface p-2.5 shadow-[0_24px_60px_-20px_rgba(80,60,40,0.25)]">
+    <div class="rounded-[30px] bg-bg px-4 pb-5 pt-3">
+      <div class="flex items-center justify-between text-[10px] text-muted">
+        <span>21:04</span>
+        <span class="h-4 w-16 rounded-full bg-fg/90"></span>
+        <span>●●●</span>
+      </div>
+      <p class="mt-4 text-[11px] text-muted">{en ? 'November' : 'Tháng 11'}</p>
+      <p class="soft text-[28px] leading-none">{en ? '$11.30' : '232.000đ'}</p>
+      <p class="mt-1 text-[11px] text-faint">{en ? 'today · 4 moments' : 'hôm nay · 4 khoảnh khắc'}</p>
+      <ul class="mt-4 grid grid-cols-2 gap-2.5">
+        {tiles.map((x, k) => (
+          <li class="billet-tile" style={`--k:${k}`}>
+            <div class="grid aspect-square place-items-center rounded-2xl" style={`background:color-mix(in oklab, ${x.c} 38%, var(--surface))`}>
+              <svg class="size-8 text-fg/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d={x.i} /></svg>
+            </div>
+            <p class="mt-1 flex justify-between px-0.5 text-[10px]"><span>{x.t}</span><span class="text-muted">{x.v}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Polaroid -->
+  <div class="billet-polaroid absolute right-[6%] top-[14%] z-20 w-32 rotate-[7deg] rounded-md bg-surface p-2 pb-3 shadow-[0_16px_40px_-12px_rgba(80,60,40,0.3)] max-sm:hidden">
+    <div class="grid aspect-square place-items-center rounded-sm" style="background:color-mix(in oklab, var(--sage) 45%, var(--surface))">
+      <svg class="size-10 text-fg/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d={icons.leaf} /></svg>
+    </div>
+    <p class="soft mt-2 text-center text-[15px] leading-none">{en ? 'a plant, 2 dollars' : 'chậu cây, 35k'}</p>
+  </div>
+  <div class="absolute bottom-[12%] left-[8%] z-0 size-24 -rotate-6 rounded-md bg-surface/80 shadow-[0_10px_30px_-12px_rgba(80,60,40,0.2)] max-sm:hidden"></div>
+</div>
+
+<style>
+  .billet-tile { animation: tile-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--k) * 120ms + 200ms); }
+  @keyframes tile-in { from { opacity: 0; translate: 0 8px; } }
+  .billet-polaroid { transition: rotate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  :global(.group:hover) .billet-polaroid { rotate: -3deg; }
+</style>

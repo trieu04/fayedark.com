@@ -1,0 +1,17 @@
+---
+import type { Section } from '@/content.config';
+type Props = Extract<Section, { type: 'steps' }>;
+const { title, items } = Astro.props;
+---
+<section class="container-x py-20">
+  {title && <h2 class="h2 mb-12 text-center">{title}</h2>}
+  <ol class="grid gap-5 md:grid-cols-3">
+    {items.map((s, i) => (
+      <li class="card p-6">
+        <span class="text-sm font-bold text-accent">0{i + 1}</span>
+        <h3 class="mt-2 font-semibold">{s.title}</h3>
+        <p class="mt-2 text-sm text-muted">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>

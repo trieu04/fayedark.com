@@ -1,0 +1,73 @@
+---
+/**
+ * Minh hoạ devT/art: "flow field" — lưới nét ngắn xoáy theo con trỏ chuột.
+ * Không có chuột (cảm ứng / reduced motion) thì giữ trạng thái tĩnh ban đầu.
+ */
+interface Props { lang?: string; hint?: string }
+const { hint = '' } = Astro.props;
+const COLS = 22, ROWS = 14, W = 440, H = 280;
+const colors = ['var(--lavender)', 'var(--peach)', 'var(--sage)'];
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const cx = (i % COLS + 0.5) * (W / COLS);
+  const cy = (Math.floor(i / COLS) + 0.5) * (H / ROWS);
+  // góc ban đầu: sóng mềm theo vị trí
+  const a = (Math.sin(cx / 70) + Math.cos(cy / 55)) * 60;
+  const c = colors[(Math.floor(cx / 90) + Math.floor(cy / 70)) % 3];
+  return { cx: +cx.toFixed(1), cy: +cy.toFixed(1), a: +a.toFixed(1), c };
+});
+---
+<figure class="art-field relative flex h-full flex-col" data-art>
+  <svg viewBox={`0 0 ${W} ${H}`} class="w-full flex-1" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {cells.map((c) => (
+      <line
+        x1="-7" y1="0" x2="7" y2="0"
+        stroke={c.c} stroke-width="2.2" stroke-linecap="round"
+        transform={`translate(${c.cx} ${c.cy}) rotate(${c.a})`}
+        data-x={c.cx} data-y={c.cy} data-a={c.a}
+      />
+    ))}
+  </svg>
+  {hint && <figcaption class="soft pointer-events-none absolute bottom-3 right-4 text-sm text-muted max-[900px]:hidden">{hint} ↗</figcaption>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-art]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg = root.querySelector('svg')!;
+    const lines = [...root.querySelectorAll<SVGLineElement>('line')].map((el) => ({
+      el, x: +el.dataset.x!, y: +el.dataset.y!, base: +el.dataset.a!, cur: +el.dataset.a!,
+    }));
+    let target: { x: number; y: number } | null = null;
+    let raf = 0;
+
+    const tick = () => {
+      let moving = false;
+      for (const l of lines) {
+        let goal = l.base;
+        if (target) {
+          const dx = target.x - l.x, dy = target.y - l.y;
+          const dist = Math.hypot(dx, dy);
+          const pull = Math.max(0, 1 - dist / 220);
+          // xoáy quanh con trỏ: vuông góc với hướng tới con trỏ
+          const swirl = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+          goal = l.base + ((((swirl - l.base) % 360) + 540) % 360 - 180) * pull;
+        }
+        const next = l.cur + (goal - l.cur) * 0.12;
+        if (Math.abs(next - l.cur) > 0.05) moving = true;
+        l.cur = next;
+        l.el.setAttribute('transform', `translate(${l.x} ${l.y}) rotate(${next.toFixed(2)})`);
+      }
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    svg.addEventListener('pointermove', (e) => {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+      target = { x: p.x, y: p.y };
+      kick();
+    });
+    svg.addEventListener('pointerleave', () => { target = null; kick(); });
+  });
+</script>
